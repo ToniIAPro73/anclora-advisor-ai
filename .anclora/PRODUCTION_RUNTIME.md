@@ -114,6 +114,7 @@ local or alternate database unless Toni explicitly requests it.
 MIGRATION_SYSTEM=Neon PostgreSQL
 MIGRATION_STRATEGY=Reviewed SQL applied to Neon
 MIGRATION_DIRECTORY=./neon/migrations
+MIGRATION_GATE_ADOPTED=false
 MIGRATION_RUNNER=Reviewed Neon SQL workflow
 
 The Neon migration and runtime evidence are tracked in
