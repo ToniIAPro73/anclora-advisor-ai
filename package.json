@@ -64,7 +64,7 @@
     "test:e2e:ui": "node scripts/run-playwright-with-env.mjs",
     "test:integration:ops": "node scripts/run-tsx-test.mjs tests/integration/test-operational-workflows.ts",
     "test:i18n": "node scripts/run-tsx-test.mjs tests/test-i18n-hardening.ts",
-    "test:smoke": "node scripts/run-tsx-test.mjs tests/test-smoke-hardening.ts"
+    "test:smoke": "node scripts/run-tsx-test.mjs tests/unit/test-identity-callback-policy.ts && node scripts/run-tsx-test.mjs tests/unit/test-identity-env.ts && node scripts/run-tsx-test.mjs tests/test-smoke-hardening.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.21.0",
