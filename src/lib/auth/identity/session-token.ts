@@ -14,6 +14,7 @@ export interface AdvisorIdentitySession {
 
 export interface AdvisorOidcState {
   state: string;
+  nonce: string;
   codeVerifier: string;
   next: string;
   exp: number;

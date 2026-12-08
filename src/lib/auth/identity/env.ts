@@ -9,7 +9,7 @@ export interface AdvisorIdentityConfig {
 }
 
 export function isAncloraIdentityEnabled(): boolean {
-  return true;
+  return process.env.ANCLORA_IDENTITY_ENABLED?.trim().toLowerCase() === "true";
 }
 
 export function getAdvisorIdentityConfig(): AdvisorIdentityConfig {
@@ -28,4 +28,13 @@ export function getAdvisorIdentityConfig(): AdvisorIdentityConfig {
     throw new Error("Anclora Identity issuer must use HTTPS in production");
   }
   return config;
+}
+
+export function getAdvisorIdentityLogoutUrl(): string | null {
+  if (!isAncloraIdentityEnabled()) return null;
+  const config = getAdvisorIdentityConfig();
+  const logoutUrl = new URL("/session/end", config.issuerUrl);
+  logoutUrl.searchParams.set("client_id", config.clientId);
+  logoutUrl.searchParams.set("post_logout_redirect_uri", new URL("/", config.redirectUri).toString());
+  return logoutUrl.toString();
 }

@@ -6,21 +6,22 @@ import { getAdvisorIdentityConfig, isAncloraIdentityEnabled } from "@/lib/auth/i
 import { consumeAdvisorOidcState } from "@/lib/auth/identity/session";
 import { getAdvisorIdentityOidcConfig, identityOidc } from "@/lib/auth/identity/oidc-client";
 import { normalizeNextPath } from "@/lib/auth/identity/next-path";
+import { getIdentityCallbackAction, resolveAdvisorIdentityAdmission, type AdvisorIdentityUserInfo } from "@/lib/auth/identity/callback-policy";
 
 export const runtime = "nodejs";
 
 type IdentityClaims = {
   sub?: string;
-  name?: string;
-  email?: string;
-  email_verified?: boolean;
-  platform_roles?: string[];
-  application_memberships?: string[];
-  application_roles?: Record<string, unknown>;
 };
 
 const APP_ID = "anclora-advisor-ai";
-const APP_ROLES = new Set(["admin", "partner", "user"]);
+
+function redirectToLogin(request: Request, error: "identity_access_denied" | "identity_signin_failed", next?: string) {
+  const url = new URL("/login", request.url);
+  url.searchParams.set("error", error);
+  if (next) url.searchParams.set("next", normalizeNextPath(next));
+  return NextResponse.redirect(url);
+}
 
 export async function GET(request: Request) {
   if (!isAncloraIdentityEnabled()) return NextResponse.json({ error: "ANCLORA_IDENTITY_DISABLED" }, { status: 404 });
@@ -28,49 +29,76 @@ export async function GET(request: Request) {
   if (!state) return NextResponse.json({ error: "INVALID_OIDC_STATE" }, { status: 400 });
   if (getDatabaseProvider() !== "neon") return NextResponse.json({ error: "IDENTITY_REQUIRES_NEON_DATABASE" }, { status: 503 });
 
+  const responseUrl = new URL(request.url);
+  const callbackAction = getIdentityCallbackAction({
+    expectedState: state.state,
+    returnedState: responseUrl.searchParams.get("state"),
+    error: responseUrl.searchParams.get("error"),
+    code: responseUrl.searchParams.get("code"),
+  });
+  if (callbackAction === "invalid_state") {
+    return NextResponse.json({ error: "INVALID_OIDC_STATE" }, { status: 400 });
+  }
+  if (callbackAction === "access_denied") {
+    return redirectToLogin(request, "identity_access_denied", state.next);
+  }
+  if (callbackAction === "sign_in_failed") {
+    return redirectToLogin(request, "identity_signin_failed", state.next);
+  }
+
   const { redirectUri } = getAdvisorIdentityConfig();
   const oidc = await getAdvisorIdentityOidcConfig();
   const callbackUrl = new URL(redirectUri);
-  new URL(request.url).searchParams.forEach((value, key) => callbackUrl.searchParams.set(key, value));
+  responseUrl.searchParams.forEach((value, key) => callbackUrl.searchParams.set(key, value));
 
   let claims: IdentityClaims;
+  let userInfo: AdvisorIdentityUserInfo;
   try {
     const tokens = await identityOidc.authorizationCodeGrant(oidc, callbackUrl, {
       pkceCodeVerifier: state.codeVerifier,
       expectedState: state.state,
+      expectedNonce: state.nonce,
     });
     claims = tokens.claims() as IdentityClaims;
+    if (!claims.sub || typeof tokens.access_token !== "string") {
+      return redirectToLogin(request, "identity_signin_failed", state.next);
+    }
+    userInfo = await identityOidc.fetchUserInfo(oidc, tokens.access_token, claims.sub) as AdvisorIdentityUserInfo;
   } catch {
-    return NextResponse.json({ error: "TOKEN_EXCHANGE_FAILED" }, { status: 400 });
+    return redirectToLogin(request, "identity_signin_failed", state.next);
   }
 
-  const email = claims.email?.trim().toLowerCase();
-  const applicationRole = claims.application_roles?.[APP_ID];
-  const role = claims.platform_roles?.includes("GROUP_OWNER") ? "admin" : applicationRole;
-  const hasMembership = claims.application_memberships?.includes(APP_ID) === true;
-  if (!claims.sub || !email || claims.email_verified !== true || (!hasMembership && !claims.platform_roles?.includes("GROUP_OWNER")) || typeof role !== "string" || !APP_ROLES.has(role)) {
-    return NextResponse.json({ error: "ADVISOR_ACCESS_DENIED" }, { status: 403 });
+  if (
+    userInfo.sub !== claims.sub ||
+    !userInfo.email?.trim() ||
+    userInfo.email_verified !== true ||
+    (userInfo.application_memberships?.includes(APP_ID) !== true && userInfo.platform_roles?.includes("GROUP_OWNER") !== true)
+  ) {
+    return redirectToLogin(request, "identity_access_denied", state.next);
   }
 
   try {
-    // Keep the legacy Advisor primary key because existing Neon records and RLS
-    // policies are owned by this ID. Identity subjects are linked by verified email.
+    // Advisor records use the stable Identity subject as their primary key.
     const database = createNeonServiceClient();
     const { data: profile, error } = await database
       .from("users")
-      .select("id,email,full_name,is_active")
-      .eq("email", email)
-      .maybeSingle<{ id: string; email: string; full_name: string | null; is_active: boolean | null }>();
-    if (error || !profile || profile.is_active === false) {
-      return NextResponse.json({ error: "ADVISOR_PROFILE_NOT_PROVISIONED_OR_INACTIVE" }, { status: 403 });
+      .select("id,email,full_name,role,is_active")
+      .eq("id", claims.sub)
+      .maybeSingle<{ id: string; email: string; full_name: string | null; role: string | null; is_active: boolean | null }>();
+    if (error) throw new Error("Unable to load the Advisor profile");
+    if (!profile || profile.is_active === false) {
+      return redirectToLogin(request, "identity_access_denied", state.next);
     }
+
+    const admission = resolveAdvisorIdentityAdmission({ subject: claims.sub!, userInfo, profile, applicationId: APP_ID });
+    if (!admission) return NextResponse.json({ error: "ADVISOR_ACCESS_DENIED" }, { status: 403 });
 
     await createAdvisorIdentitySession({
       sub: claims.sub,
       userId: profile.id,
-      email: profile.email,
-      fullName: profile.full_name || claims.name || email,
-      role: role as "admin" | "partner" | "user",
+      email: admission.email,
+      fullName: admission.fullName,
+      role: admission.role,
     });
     return NextResponse.redirect(new URL(normalizeNextPath(state.next), request.url));
   } catch (error) {

@@ -13,12 +13,13 @@ export async function getAdvisorIdentityOidcConfig(): Promise<oidc.Configuration
 export const identityOidc = {
   buildAuthorizationUrl: oidc.buildAuthorizationUrl,
   authorizationCodeGrant: oidc.authorizationCodeGrant,
+  fetchUserInfo: oidc.fetchUserInfo,
   randomPKCECodeVerifier: oidc.randomPKCECodeVerifier,
   calculatePKCECodeChallenge: oidc.calculatePKCECodeChallenge,
   randomState: oidc.randomState,
 };
 
-export function buildAdvisorIdentityLoginUrl(config: oidc.Configuration, input: { redirectUri: string; state: string; codeChallenge: string }): URL {
+export function buildAdvisorIdentityLoginUrl(config: oidc.Configuration, input: { redirectUri: string; state: string; nonce: string; codeChallenge: string }): URL {
   return oidc.buildAuthorizationUrl(config, {
     redirect_uri: input.redirectUri,
     scope: "openid profile email anclora_platform",
@@ -26,5 +27,6 @@ export function buildAdvisorIdentityLoginUrl(config: oidc.Configuration, input: 
     code_challenge: input.codeChallenge,
     code_challenge_method: "S256",
     state: input.state,
+    nonce: input.nonce,
   });
 }

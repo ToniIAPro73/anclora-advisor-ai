@@ -1,12 +1,16 @@
 import { expect, test } from "@playwright/test";
 
 test.describe("Anclora Identity OIDC contract", () => {
-  test("login screen keeps social providers disabled when flags are absent", async ({ page }) => {
-    await page.goto("/login");
+  test("unauthenticated dashboard access reaches the branded Identity sign-in screen", async ({ page }) => {
+    const response = await page.goto("/dashboard/chat");
+    await expect(page).toHaveURL(/\/login\?next=/);
+    await expect(page.getByRole("link", { name: "Continuar con Anclora Identity" })).toBeVisible();
+    expect(response?.status()).toBe(200);
+  });
 
-    await expect(page.getByRole("button", { name: "Google" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "GitHub" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Google" })).toBeDisabled();
-    await expect(page.getByRole("button", { name: "GitHub" })).toBeDisabled();
+  test("an Identity access denial is presented as a recoverable sign-in state", async ({ page }) => {
+    await page.goto("/login?error=identity_access_denied");
+    await expect(page.getByRole("alert")).toContainText("no tiene acceso activo");
+    await expect(page.getByRole("link", { name: "Continuar con Anclora Identity" })).toBeVisible();
   });
 });

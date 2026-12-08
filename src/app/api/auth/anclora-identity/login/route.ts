@@ -12,9 +12,10 @@ export async function GET(request: Request) {
   const { redirectUri } = getAdvisorIdentityConfig();
   const oidc = await getAdvisorIdentityOidcConfig();
   const state = identityOidc.randomState();
+  const nonce = identityOidc.randomState();
   const codeVerifier = identityOidc.randomPKCECodeVerifier();
   const codeChallenge = await identityOidc.calculatePKCECodeChallenge(codeVerifier);
   const next = normalizeNextPath(new URL(request.url).searchParams.get("next"), "/dashboard/chat");
-  await storeAdvisorOidcState(createOidcStatePayload({ state, codeVerifier, next }));
-  return NextResponse.redirect(buildAdvisorIdentityLoginUrl(oidc, { redirectUri, state, codeChallenge }));
+  await storeAdvisorOidcState(createOidcStatePayload({ state, nonce, codeVerifier, next }));
+  return NextResponse.redirect(buildAdvisorIdentityLoginUrl(oidc, { redirectUri, state, nonce, codeChallenge }));
 }

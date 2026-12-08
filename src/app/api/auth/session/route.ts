@@ -3,6 +3,7 @@ import { createAuditLog } from "@/lib/audit/logs";
 import { SESSION_COOKIE_NAME } from "@/lib/auth/constants";
 import { createNeonServiceClient } from "@/lib/neon/server-admin";
 import { clearAdvisorIdentitySession, getAdvisorIdentitySession } from "@/lib/auth/identity/session";
+import { getAdvisorIdentityLogoutUrl } from "@/lib/auth/identity/env";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -40,7 +41,7 @@ export async function DELETE() {
       // Logout remains available when audit logging is unavailable.
     }
   }
-  const response = NextResponse.json({ success: true }, { headers: { "Cache-Control": "no-store" } });
+  const response = NextResponse.json({ success: true, logoutUrl: getAdvisorIdentityLogoutUrl() }, { headers: { "Cache-Control": "no-store" } });
   response.cookies.set(SESSION_COOKIE_NAME, "", {
     httpOnly: true,
     sameSite: "lax",

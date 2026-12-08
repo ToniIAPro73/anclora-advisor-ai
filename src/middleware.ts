@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { SESSION_COOKIE_NAME } from "@/lib/auth/constants";
 import { isAdminRole } from "@/lib/auth/roles";
 import { decodeIdentityCookie, type AdvisorIdentitySession } from "@/lib/auth/identity/session-token";
+import { isAncloraIdentityEnabled } from "@/lib/auth/identity/env";
 
 function buildRedirect(request: NextRequest, pathname: string, next?: string) {
   const url = new URL(pathname, request.url);
@@ -23,7 +24,7 @@ export async function middleware(request: NextRequest) {
   }
 
   const accessToken = request.cookies.get(SESSION_COOKIE_NAME)?.value;
-  if (!accessToken) {
+  if (!isAncloraIdentityEnabled() || !accessToken) {
     if (isDashboardRoute) {
       const next = `${pathname}${search}`;
       return buildRedirect(request, "/login", next);

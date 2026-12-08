@@ -134,7 +134,16 @@ function UserMenu({ userEmail, locale }: { userEmail: string; locale: "es" | "en
 
   const handleLogout = async () => {
     setOpen(false);
-    await fetch("/api/auth/session", { method: "DELETE" });
+    try {
+      const response = await fetch("/api/auth/session", { method: "DELETE" });
+      const result = await response.json() as { logoutUrl?: string };
+      if (response.ok && result.logoutUrl) {
+        window.location.assign(result.logoutUrl);
+        return;
+      }
+    } catch {
+      // The local session has already been cleared by the logout endpoint.
+    }
     router.replace("/login");
     router.refresh();
   };

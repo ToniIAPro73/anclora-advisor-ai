@@ -1,9 +1,10 @@
 import { cookies } from "next/headers";
-import { getAdvisorIdentityConfig } from "./env";
+import { getAdvisorIdentityConfig, isAncloraIdentityEnabled } from "./env";
 import { ADVISOR_IDENTITY_STATE_COOKIE, decodeIdentityCookie, encodeIdentityCookie, type AdvisorIdentitySession, type AdvisorOidcState, SESSION_TTL_SECONDS, STATE_TTL_SECONDS } from "./session-token";
 import { SESSION_COOKIE_NAME } from "@/lib/auth/constants";
 
 export async function readAdvisorIdentitySession(token?: string | null): Promise<AdvisorIdentitySession | null> {
+  if (!isAncloraIdentityEnabled()) return null;
   const { sessionSecret } = getAdvisorIdentityConfig();
   return decodeIdentityCookie<AdvisorIdentitySession>(sessionSecret, token);
 }
