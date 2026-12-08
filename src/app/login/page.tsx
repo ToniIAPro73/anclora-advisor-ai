@@ -25,27 +25,35 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
       : null;
 
   return (
-    <main className="relative flex min-h-screen items-center justify-center px-4 py-12">
+    <main className="identity-login-screen auth-screen relative flex min-h-[100dvh] items-center justify-center px-4 pb-4 pt-16 min-[1024px]:pt-4">
+      <div className="pointer-events-none absolute inset-0 overflow-hidden">
+        <div className="identity-login-glow identity-login-glow-one" />
+        <div className="identity-login-glow identity-login-glow-two" />
+        <div className="identity-login-glow identity-login-glow-three" />
+      </div>
       <LoginPreferences />
-      <section className="login-card-elevation flex min-h-[560px] w-full max-w-[460px] flex-col justify-center rounded-3xl border px-6 py-8 shadow-2xl sm:px-8" style={{ background: "var(--advisor-panel)", borderColor: "var(--advisor-border)" }}>
-        <Image src="/brand/anclora-advisor-ai.webp" alt="" width={50} height={50} priority className="mx-auto mb-2 h-[50px] w-[50px] object-contain" />
-        <div className="mx-auto mb-1.5 h-px w-[50px] bg-gradient-to-r from-transparent via-amber-400/70 to-transparent" aria-hidden="true" />
-        <h1 className="text-center text-sm font-bold leading-5" style={{ color: "var(--text-primary)" }}>Anclora Advisor AI</h1>
-        <p className="mt-4 text-center text-sm" style={{ color: "var(--text-secondary)" }}>
-          {locale === "es" ? "Acceso seguro para el equipo autorizado." : "Secure access for the authorized team."}
-        </p>
-        {errorMessage && <p role="alert" className="mt-5 rounded-xl border px-4 py-3 text-sm" style={{ borderColor: "var(--advisor-border-strong)", color: "var(--text-primary)" }}>{errorMessage}</p>}
-        <a href={loginUrl} className="mt-8 flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl px-5 py-3 text-sm font-semibold text-slate-950 transition hover:brightness-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2" style={{ background: "#FBBF24" }}>
-          <svg aria-hidden="true" className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z" />
-            <path d="m9 12 2 2 4-4" />
-          </svg>
-          {locale === "es" ? "Continuar con Anclora Identity" : "Continue with Anclora Identity"}
-        </a>
-        <p className="mt-4 text-center text-xs" style={{ color: "var(--text-muted)" }}>
-          {locale === "es" ? "Autenticación segura por Anclora Identity" : "Secure authentication by Anclora Identity"}
-        </p>
-      </section>
+      <div className="relative w-full max-w-[460px]">
+        <section className="identity-login-card flex min-h-[560px] w-full flex-col justify-center gap-0 rounded-3xl py-0 backdrop-blur-xl transition-[transform,box-shadow] duration-300 ease-out hover:scale-[1.018]">
+          <header className="block px-6 pb-3 pt-5 text-center">
+            <Image src="/brand/anclora-advisor-ai.webp" alt="" width={50} height={50} priority className="mx-auto mb-2 h-[50px] w-[50px] object-contain" />
+            <div className="identity-login-divider mx-auto mb-1.5 h-px w-[50px] bg-gradient-to-r from-transparent to-transparent" aria-hidden="true" />
+            <h1 className="text-sm font-bold leading-5 text-gray-900 dark:text-white">Anclora Advisor AI</h1>
+          </header>
+          <div className="px-6 pb-6 pt-0">
+            <div className="space-y-4 pt-3">
+              {errorMessage && <p role="alert" className="rounded-2xl border border-red-200 bg-red-50 px-3 py-3 text-xs text-red-700 dark:border-red-400/20 dark:bg-red-950/30 dark:text-red-300">{errorMessage}</p>}
+              <a href={loginUrl} className="identity-login-action flex h-12 w-full items-center justify-center rounded-2xl text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
+                <svg aria-hidden="true" className="mr-2 h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z" />
+                  <path d="m9 12 2 2 4-4" />
+                </svg>
+                {locale === "es" ? "Continuar con Anclora Identity" : "Continue with Anclora Identity"}
+              </a>
+              <p className="text-center text-xs text-gray-500 dark:text-gray-400">Anclora Identity</p>
+            </div>
+          </div>
+        </section>
+      </div>
     </main>
   );
 }

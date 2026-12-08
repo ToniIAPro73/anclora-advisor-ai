@@ -483,6 +483,19 @@ html[data-theme="dark"] .shadow-md {
 
 
 /* Login card elevation hover — forward scale effect (not upward) */
+.identity-login-screen { background: radial-gradient(circle at top, color-mix(in srgb, var(--advisor-accent) 15%, transparent), transparent 38%), linear-gradient(135deg, var(--advisor-canvas) 0%, color-mix(in srgb, var(--advisor-canvas) 82%, var(--advisor-accent)) 48%, var(--advisor-panel) 100%); }
+.identity-login-glow { position: absolute; border-radius: 9999px; filter: blur(48px); }
+.identity-login-glow-one { left: 12%; top: 10%; width: 7rem; height: 7rem; background: color-mix(in srgb, var(--advisor-accent) 16%, transparent); }
+.identity-login-glow-two { right: 10%; bottom: 12%; width: 9rem; height: 9rem; background: color-mix(in srgb, var(--advisor-accent) 10%, transparent); }
+.identity-login-glow-three { left: 50%; top: 55%; width: 6rem; height: 6rem; background: color-mix(in srgb, var(--advisor-accent) 14%, transparent); }
+.identity-login-card { border: 1px solid var(--advisor-border); background: color-mix(in srgb, var(--advisor-panel) 92%, transparent); box-shadow: 0 32px 80px -40px color-mix(in srgb, var(--advisor-accent) 45%, transparent); }
+.identity-login-card:hover { transform: scale(1.018); box-shadow: 0 48px 100px -35px color-mix(in srgb, var(--advisor-accent) 65%, transparent); }
+.identity-login-divider { background: linear-gradient(90deg, transparent, var(--advisor-accent), transparent); }
+.identity-login-action { background: var(--advisor-accent); color: #fff; }
+.identity-login-action:hover { background: var(--advisor-accent-dim); }
+.identity-login-action:focus-visible { outline-color: var(--advisor-accent); }
+html[data-theme="light"] .identity-login-card h1 { color: var(--text-primary); }
+html[data-theme="dark"] .identity-login-card h1 { color: var(--text-primary); }
 .login-card-elevation {
   transition: transform 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94),
               box-shadow 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
