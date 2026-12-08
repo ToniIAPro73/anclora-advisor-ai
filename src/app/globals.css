@@ -237,6 +237,13 @@ html[data-sidebar="collapsed"] {
     min-width: 36px;
   }
 
+  .advisor-login-preference {
+    width: 40px;
+    height: 40px;
+    border: 1px solid var(--advisor-border);
+    background: color-mix(in srgb, var(--advisor-panel) 88%, transparent);
+  }
+
   .advisor-toggle-option:hover {
     color: var(--text-primary);
     background: color-mix(in srgb, var(--advisor-panel) 72%, var(--advisor-light));

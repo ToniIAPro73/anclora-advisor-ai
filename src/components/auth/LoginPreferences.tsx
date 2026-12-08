@@ -20,12 +20,11 @@ export function LoginPreferences() {
   const languageLabel = localeKey === "es" ? "Idioma" : "Language";
 
   return (
-    <div className="fixed right-4 top-4 z-50 flex items-center gap-2">
-      <div className="advisor-toggle" role="group" aria-label={localeKey === "es" ? "Preferencias de acceso" : "Access preferences"}>
+    <div className="fixed right-4 top-4 z-50 flex items-center gap-2" role="group" aria-label={localeKey === "es" ? "Preferencias de acceso" : "Access preferences"}>
         <button
           type="button"
           onClick={() => setThemeMode(nextTheme.value)}
-          className="advisor-toggle-option advisor-toggle-option-icon"
+          className="advisor-toggle-option advisor-toggle-option-icon advisor-login-preference"
           aria-label={`${localeKey === "es" ? "Tema" : "Theme"}: ${currentTheme.label[localeKey]} → ${nextTheme.label[localeKey]}`}
           title={`${localeKey === "es" ? "Tema" : "Theme"}: ${currentTheme.label[localeKey]} → ${nextTheme.label[localeKey]}`}
         >
@@ -43,13 +42,12 @@ export function LoginPreferences() {
             setLocale(nextLocale);
             router.refresh();
           }}
-          className="advisor-toggle-option advisor-toggle-option-icon"
+          className="advisor-toggle-option advisor-toggle-option-icon advisor-login-preference"
           aria-label={`${languageLabel}: ${localeKey.toUpperCase()} → ${nextLocale.toUpperCase()}`}
           title={`${languageLabel}: ${localeKey.toUpperCase()} → ${nextLocale.toUpperCase()}`}
         >
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" /></svg>
         </button>
-      </div>
     </div>
   );
 }
