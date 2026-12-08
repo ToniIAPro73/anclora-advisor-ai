@@ -64,7 +64,7 @@ FRAMEWORK=Next.js
 
 FRONTEND_PROVIDER=Vercel
 BACKEND_PROVIDER=Vercel Serverless Functions
-PRODUCTION_DOMAIN=ancloraadvisor-qhetrytif-pmi140979-6354s-projects.vercel.app
+PRODUCTION_DOMAIN=anclora-advisor-ai.vercel.app
 PRODUCTION_DEPLOYMENT_PROVIDER=Vercel
 
 ```text

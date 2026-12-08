@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { SESSION_COOKIE_NAME } from "@/lib/auth/constants";
 import { isAdminRole } from "@/lib/auth/roles";
 import { decodeIdentityCookie, type AdvisorIdentitySession } from "@/lib/auth/identity/session-token";
-import { isAncloraIdentityEnabled } from "@/lib/auth/identity/env";
+import { getAdvisorIdentityConfig, isAncloraIdentityEnabled } from "@/lib/auth/identity/env";
 
 function buildRedirect(request: NextRequest, pathname: string, next?: string) {
   const url = new URL(pathname, request.url);
@@ -32,7 +32,15 @@ export async function middleware(request: NextRequest) {
     return NextResponse.next();
   }
 
-  const sessionSecret = process.env.ANCLORA_IDENTITY_SESSION_SECRET ?? "";
+  let sessionSecret: string;
+  try {
+    sessionSecret = getAdvisorIdentityConfig().sessionSecret;
+  } catch {
+    if (isDashboardRoute) {
+      return NextResponse.json({ error: "IDENTITY_SESSION_UNAVAILABLE" }, { status: 503 });
+    }
+    return NextResponse.next();
+  }
   const identitySession = await decodeIdentityCookie<AdvisorIdentitySession>(sessionSecret, accessToken);
   if (!identitySession) {
     if (isDashboardRoute) {

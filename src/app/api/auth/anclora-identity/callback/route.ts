@@ -14,8 +14,6 @@ type IdentityClaims = {
   sub?: string;
 };
 
-const APP_ID = "anclora-advisor-ai";
-
 function redirectToLogin(request: Request, error: "identity_access_denied" | "identity_signin_failed", next?: string) {
   const url = new URL("/login", request.url);
   url.searchParams.set("error", error);
@@ -26,7 +24,7 @@ function redirectToLogin(request: Request, error: "identity_access_denied" | "id
 export async function GET(request: Request) {
   if (!isAncloraIdentityEnabled()) return NextResponse.json({ error: "ANCLORA_IDENTITY_DISABLED" }, { status: 404 });
   const state = await consumeAdvisorOidcState();
-  if (!state) return NextResponse.json({ error: "INVALID_OIDC_STATE" }, { status: 400 });
+  if (!state) return redirectToLogin(request, "identity_signin_failed");
   if (getDatabaseProvider() !== "neon") return NextResponse.json({ error: "IDENTITY_REQUIRES_NEON_DATABASE" }, { status: 503 });
 
   const responseUrl = new URL(request.url);
@@ -71,8 +69,7 @@ export async function GET(request: Request) {
   if (
     userInfo.sub !== claims.sub ||
     !userInfo.email?.trim() ||
-    userInfo.email_verified !== true ||
-    (userInfo.application_memberships?.includes(APP_ID) !== true && userInfo.platform_roles?.includes("GROUP_OWNER") !== true)
+    userInfo.email_verified !== true
   ) {
     return redirectToLogin(request, "identity_access_denied", state.next);
   }
@@ -80,22 +77,24 @@ export async function GET(request: Request) {
   try {
     // Advisor records use the stable Identity subject as their primary key.
     const database = createNeonServiceClient();
-    const { data: profile, error } = await database
+    const { data: existingProfile, error } = await database
       .from("users")
       .select("id,email,full_name,role,is_active")
       .eq("id", claims.sub)
       .maybeSingle<{ id: string; email: string; full_name: string | null; role: string | null; is_active: boolean | null }>();
     if (error) throw new Error("Unable to load the Advisor profile");
-    if (!profile || profile.is_active === false) {
+    if (existingProfile?.is_active === false) {
       return redirectToLogin(request, "identity_access_denied", state.next);
     }
 
-    const admission = resolveAdvisorIdentityAdmission({ subject: claims.sub!, userInfo, profile, applicationId: APP_ID });
+    const admissionProfile = existingProfile ?? await createLocalAdvisorProfile(database, claims.sub, userInfo);
+    if (!admissionProfile) return redirectToLogin(request, "identity_access_denied", state.next);
+    const admission = resolveAdvisorIdentityAdmission({ subject: claims.sub, userInfo, profile: admissionProfile });
     if (!admission) return NextResponse.json({ error: "ADVISOR_ACCESS_DENIED" }, { status: 403 });
 
     await createAdvisorIdentitySession({
       sub: claims.sub,
-      userId: profile.id,
+      userId: admissionProfile.id,
       email: admission.email,
       fullName: admission.fullName,
       role: admission.role,
@@ -105,4 +104,35 @@ export async function GET(request: Request) {
     console.error("Advisor Identity callback could not create an app session", error instanceof Error ? error.message : "unknown error");
     return NextResponse.json({ error: "ADVISOR_IDENTITY_SESSION_UNAVAILABLE" }, { status: 503 });
   }
+}
+
+async function createLocalAdvisorProfile(
+  database: ReturnType<typeof createNeonServiceClient>,
+  subject: string,
+  userInfo: AdvisorIdentityUserInfo,
+) {
+  const email = userInfo.email!.trim().toLowerCase();
+  const { data: matchingEmail, error: emailLookupError } = await database
+    .from("users")
+    .select("id")
+    .ilike("email", email.replace(/[\\%_]/g, "\\$&"))
+    .maybeSingle<{ id: string }>();
+  if (emailLookupError) throw new Error("Unable to verify the Advisor account mapping");
+  if (matchingEmail && matchingEmail.id !== subject) {
+    return null;
+  }
+
+  const { data: createdProfile, error: createError } = await database
+    .from("users")
+    .insert({
+      id: subject,
+      email,
+      full_name: userInfo.name?.trim() || email,
+      role: "user",
+      is_active: true,
+    })
+    .select("id,email,full_name,role,is_active")
+    .maybeSingle<{ id: string; email: string; full_name: string | null; role: string | null; is_active: boolean | null }>();
+  if (createError || !createdProfile) throw new Error("Unable to create the Advisor account");
+  return createdProfile;
 }

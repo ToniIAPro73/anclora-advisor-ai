@@ -5,8 +5,6 @@ export type AdvisorIdentityUserInfo = {
   name?: string;
   email?: string;
   email_verified?: boolean;
-  platform_roles?: string[];
-  application_memberships?: string[];
 };
 
 export type AdvisorIdentityProfile = {
@@ -27,7 +25,6 @@ export function resolveAdvisorIdentityAdmission(input: {
   subject: string;
   userInfo: AdvisorIdentityUserInfo;
   profile: AdvisorIdentityProfile | null;
-  applicationId: string;
 }): AdvisorIdentityAdmission | null {
   const email = input.userInfo.email?.trim().toLowerCase();
   const profile = input.profile;
@@ -35,10 +32,9 @@ export function resolveAdvisorIdentityAdmission(input: {
     input.userInfo.sub !== input.subject ||
     !email ||
     input.userInfo.email_verified !== true ||
-    (input.userInfo.application_memberships?.includes(input.applicationId) !== true && input.userInfo.platform_roles?.includes("GROUP_OWNER") !== true) ||
     !profile ||
     profile.id !== input.subject ||
-    profile.is_active === false
+    profile.is_active !== true
   ) {
     return null;
   }
