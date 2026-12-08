@@ -116,6 +116,7 @@ Local development utilizes production storage buckets/services according to the 
 ## 6. Authentication Contract
 
 AUTH_PROVIDER=Anclora Identity (OIDC)
+AUTH_LOGIN_SURFACE=single branded "Continue with Anclora Identity" entry with compact theme and locale cycle buttons
 AUTH_CUTOVER_STATUS=Anclora Identity is the sole authentication provider
 AUTH_SCOPE=production
 

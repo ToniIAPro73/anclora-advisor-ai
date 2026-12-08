@@ -1,4 +1,5 @@
 import { cookies } from "next/headers";
+import { LoginPreferences } from "@/components/auth/LoginPreferences";
 import { normalizeNextPath } from "@/lib/auth/identity/next-path";
 import { resolveLocale } from "@/lib/i18n/messages";
 
@@ -23,7 +24,8 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
       : null;
 
   return (
-    <main className="flex min-h-screen items-center justify-center px-6 py-12">
+    <main className="relative flex min-h-screen items-center justify-center px-6 py-12">
+      <LoginPreferences />
       <section className="login-card-elevation w-full max-w-md rounded-3xl border p-8 shadow-2xl sm:p-10" style={{ background: "var(--advisor-panel)", borderColor: "var(--advisor-border)" }}>
         <p className="text-xs font-semibold uppercase tracking-[0.2em]" style={{ color: "var(--advisor-accent)" }}>Anclora</p>
         <h1 className="mt-3 text-3xl font-semibold" style={{ color: "var(--text-primary)" }}>Advisor AI</h1>
