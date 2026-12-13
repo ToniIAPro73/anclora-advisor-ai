@@ -20,6 +20,8 @@
     "rbac:set-role": "tsx scripts/set-user-role.ts",
     "identity:roles:plan": "tsx scripts/migrate-advisor-roles-to-identity.ts",
     "identity:roles:apply": "tsx scripts/migrate-advisor-roles-to-identity.ts --apply",
+    "identity:users:plan": "tsx scripts/reconcile-advisor-users-to-identity.ts",
+    "identity:users:apply": "tsx scripts/reconcile-advisor-users-to-identity.ts --apply",
     "admin:jobs:apply": "tsx scripts/apply-admin-ingest-jobs.ts",
     "admin:rag:versions:apply": "tsx scripts/apply-admin-rag-document-versions.ts",
     "labor:workflow:apply": "tsx scripts/apply-labor-mitigation-workflow.ts",
@@ -60,11 +62,11 @@
     "test:chat-entity-resolution": "node scripts/run-tsx-test.mjs tests/unit/test-chat-entity-resolution.ts",
     "test:contract-compliance": "node scripts/run-tsx-test.mjs tests/unit/test-contract-compliance.ts && node scripts/run-tsx-test.mjs tests/unit/test-validate-contract-route.ts",
     "test:legal-documents": "node scripts/run-tsx-test.mjs tests/unit/test-legal-document-rules.ts && node scripts/run-tsx-test.mjs tests/unit/test-legal-document-diff.ts && node scripts/run-tsx-test.mjs tests/unit/test-legal-document-validator.ts && node scripts/run-tsx-test.mjs tests/integration/test-legal-document-validation-nexus.ts",
-    "test:e2e:auth": "node scripts/run-tsx-test.mjs tests/unit/test-identity-callback-policy.ts && node scripts/run-tsx-test.mjs tests/unit/test-identity-env.ts && node scripts/run-tsx-test.mjs tests/e2e/test-authenticated-workflows.ts",
+    "test:e2e:auth": "node scripts/run-tsx-test.mjs tests/unit/test-identity-callback-policy.ts && node scripts/run-tsx-test.mjs tests/unit/test-identity-env.ts && node scripts/run-tsx-test.mjs tests/unit/test-identity-reconcile-users.ts && node scripts/run-tsx-test.mjs tests/e2e/test-authenticated-workflows.ts",
     "test:e2e:ui": "node scripts/run-playwright-with-env.mjs",
     "test:integration:ops": "node scripts/run-tsx-test.mjs tests/integration/test-operational-workflows.ts",
     "test:i18n": "node scripts/run-tsx-test.mjs tests/test-i18n-hardening.ts",
-    "test:smoke": "node scripts/run-tsx-test.mjs tests/unit/test-identity-callback-policy.ts && node scripts/run-tsx-test.mjs tests/unit/test-identity-env.ts && node scripts/run-tsx-test.mjs tests/test-smoke-hardening.ts"
+    "test:smoke": "node scripts/run-tsx-test.mjs tests/unit/test-identity-callback-policy.ts && node scripts/run-tsx-test.mjs tests/unit/test-identity-env.ts && node scripts/run-tsx-test.mjs tests/unit/test-identity-reconcile-users.ts && node scripts/run-tsx-test.mjs tests/test-smoke-hardening.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.21.0",
