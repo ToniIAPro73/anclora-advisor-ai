@@ -19,15 +19,15 @@ async function getAuthenticatedContext() {
   const cookieStore = await cookies();
   const accessToken = cookieStore.get(SESSION_COOKIE_NAME)?.value;
   if (!accessToken) {
-    return { accessToken: null, error: "Missing session token" };
+    return { accessToken: null, userId: null, error: "Missing session token" };
   }
 
   const { user, error } = await validateAccessToken(accessToken);
   if (!user || error) {
-    return { accessToken: null, error: error ?? "Invalid session token" };
+    return { accessToken: null, userId: null, error: error ?? "Invalid session token" };
   }
 
-  return { accessToken, error: null };
+  return { accessToken, userId: user.id, error: null };
 }
 
 export async function GET(request: NextRequest, context: RouteContext) {
@@ -35,7 +35,7 @@ export async function GET(request: NextRequest, context: RouteContext) {
   const locale = resolveLocale(request.headers.get("accept-language"));
   const auth = await getAuthenticatedContext();
 
-  if (!auth.accessToken) {
+  if (!auth.accessToken || !auth.userId) {
     log("warn", "api_chat_conversation_auth_failed", requestId, { reason: auth.error ?? "unauthorized" });
     const response = NextResponse.json(
       { success: false, error: t(locale, "api.chat.invalid_session") },
@@ -52,6 +52,7 @@ export async function GET(request: NextRequest, context: RouteContext) {
     .from("conversations")
     .select("id, title, created_at, updated_at")
     .eq("id", conversationId)
+    .eq("user_id", auth.userId)
     .single();
 
   if (conversationError || !conversation) {
@@ -90,7 +91,7 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
   const locale = resolveLocale(request.headers.get("accept-language"));
   const auth = await getAuthenticatedContext();
 
-  if (!auth.accessToken) {
+  if (!auth.accessToken || !auth.userId) {
     const response = NextResponse.json(
       { success: false, error: t(locale, "api.chat.invalid_session") },
       { status: 401 }
@@ -115,14 +116,16 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
     .from("conversations")
     .update({ title: payload.data.title })
     .eq("id", conversationId)
+    .eq("user_id", auth.userId)
     .select("id, title, created_at, updated_at")
     .single();
 
   if (error || !data) {
-    log("error", "api_chat_conversation_patch_failed", requestId, { conversationId, error: error?.message ?? "unknown" });
+    const status = error?.code === "PGRST116" ? 404 : 500;
+    log(status === 404 ? "warn" : "error", "api_chat_conversation_patch_failed", requestId, { conversationId, error: error?.message ?? "unknown" });
     const response = NextResponse.json(
-      { success: false, error: t(locale, "api.chat.db_error") },
-      { status: 500 }
+      { success: false, error: status === 404 ? t(locale, "api.chat.conversation_not_found") : t(locale, "api.chat.db_error") },
+      { status }
     );
     response.headers.set("x-request-id", requestId);
     return response;
@@ -138,7 +141,7 @@ export async function DELETE(request: NextRequest, context: RouteContext) {
   const locale = resolveLocale(request.headers.get("accept-language"));
   const auth = await getAuthenticatedContext();
 
-  if (!auth.accessToken) {
+  if (!auth.accessToken || !auth.userId) {
     const response = NextResponse.json(
       { success: false, error: t(locale, "api.chat.invalid_session") },
       { status: 401 }
@@ -153,6 +156,7 @@ export async function DELETE(request: NextRequest, context: RouteContext) {
     .from("conversations")
     .delete()
     .eq("id", conversationId)
+    .eq("user_id", auth.userId)
     .select("id")
     .single();
 

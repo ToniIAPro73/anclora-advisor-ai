@@ -10,7 +10,7 @@ test.describe("Anclora Identity OIDC contract", () => {
 
   test("an Identity access denial is presented as a recoverable sign-in state", async ({ page }) => {
     await page.goto("/login?error=identity_access_denied");
-    await expect(page.getByRole("alert")).toContainText("no tiene acceso activo");
+    await expect(page.getByRole("alert")).toContainText("No se pudo completar el acceso a Advisor AI");
     await expect(page.getByRole("link", { name: "Continuar con Anclora Identity" })).toBeVisible();
   });
 });

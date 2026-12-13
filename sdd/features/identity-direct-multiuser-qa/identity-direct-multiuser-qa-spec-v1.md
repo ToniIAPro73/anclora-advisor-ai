@@ -1,0 +1,5 @@
+# Advisor AI direct access and multi-user Identity QA
+
+Advisor follows Identity pattern A. A verified Identity subject signs in directly and receives a local profile with the user role on first login. Profile creation must tolerate concurrent first sign-ins for the same subject and must never link by email alone. Existing local roles remain authoritative. Nexus is outside the Advisor access flow. When Advisor signup is enabled in Identity, any email holder can create an account by confirming a single-use link and setting a password. Existing users sign in with their existing Identity credentials.
+
+Use two persistent dedicated QA accounts with deliverable addresses and separate passwords. Start with independent browser contexts, sign in through Identity, and confirm distinct subject IDs and ordinary roles. Create one synthetic conversation per account. Each account sees only its own conversation and cannot read or modify the other. End the first Advisor and Identity sessions and verify that the second account remains signed in. Validate recovery through Identity using a single-use email link and verify the new credentials in a fresh browser context.

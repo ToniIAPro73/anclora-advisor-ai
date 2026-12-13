@@ -45,6 +45,7 @@ export async function GET(request: NextRequest) {
   const { data, error } = await database
     .from("conversations")
     .select("id, title, created_at, updated_at")
+    .eq("user_id", auth.userId)
     .order("updated_at", { ascending: false })
     .limit(20);
 
@@ -96,6 +97,7 @@ export async function POST(request: NextRequest) {
   const { data: recentConversations, error: recentConversationsError } = await database
     .from("conversations")
     .select("id, title, created_at, updated_at")
+    .eq("user_id", auth.userId)
     .order("updated_at", { ascending: false })
     .limit(5);
 

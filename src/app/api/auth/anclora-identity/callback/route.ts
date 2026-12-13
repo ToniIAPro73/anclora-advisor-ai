@@ -122,17 +122,22 @@ async function createLocalAdvisorProfile(
     return null;
   }
 
-  const { data: createdProfile, error: createError } = await database
+  const { error: createError } = await database
     .from("users")
-    .insert({
+    .upsert({
       id: subject,
       email,
       full_name: userInfo.name?.trim() || email,
       role: "user",
       is_active: true,
-    })
+    }, { onConflict: "id", ignoreDuplicates: true });
+  if (createError) throw new Error("Unable to create the Advisor account");
+
+  const { data: createdProfile, error: profileError } = await database
+    .from("users")
     .select("id,email,full_name,role,is_active")
+    .eq("id", subject)
     .maybeSingle<{ id: string; email: string; full_name: string | null; role: string | null; is_active: boolean | null }>();
-  if (createError || !createdProfile) throw new Error("Unable to create the Advisor account");
+  if (profileError || !createdProfile) throw new Error("Unable to load the Advisor account");
   return createdProfile;
 }

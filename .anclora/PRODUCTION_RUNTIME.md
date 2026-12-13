@@ -118,6 +118,9 @@ Local development utilizes production storage buckets/services according to the 
 AUTH_PROVIDER=Anclora Identity (OIDC)
 AUTH_LOGIN_SURFACE=single branded "Continue with Anclora Identity" entry with compact theme and locale cycle buttons
 AUTH_CUTOVER_STATUS=Anclora Identity is the sole authentication provider
+AUTH_ADMISSION_PATTERN=A (D-2026-0067)
+AUTH_SIGNUP_POLICY=Verified email; product /signup delegates to the Advisor client registration flag in Identity
+AUTH_AUTHORIZATION=Local profile keyed by verified Identity subject; initial role user
 AUTH_SCOPE=production
 
 ## 7. External Services & Integrations
@@ -159,7 +162,10 @@ QA_REUSE=true
 QA_CREATE_IF_MISSING=true
 QA_DELETE_AFTER_TEST=false
 QA_CREATION_CONFIRMATION_REQUIRED=false
-QA_PERSISTENT_IDENTITY=qa.advisor@anclora.local
+QA_PERSISTENT_IDENTITY=tonipmi.test+advisor-a@gmail.com
+QA_SECONDARY_IDENTITY=tonipmi.test+advisor-b@gmail.com
+QA_IDENTITY_STATUS=Designated addresses; live mailbox delivery and production OIDC sign-in require verification
+QA_IDENTITY_QA_RUNBOOK=anclora-identity/docs/identity/ANCLORA_APPLICATION_QA_MATRIX.md
 QA_DATA_ISOLATION_MODEL=USER_OWNED_RECORDS
 QA_WRITE_SCOPE=authenticated QA user records only; never query or mutate another owner's records
 
