@@ -1,6 +1,6 @@
 meta:
   app_name: Anclora Advisor AI
-  app_url: https://ancloraadvisorai-ten.vercel.app/
+  app_url: https://advisor-ai.anclora.com/
   run_mode: remote
   viewport:
     width: 1440

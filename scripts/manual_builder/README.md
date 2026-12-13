@@ -199,7 +199,7 @@ Manual completo con las secciones:
   "sources_used": {
     "template": "docs/Free_Simple_ SAAS_Agreement_Template.docx",
     "screenshot_plan": "manual.screenshots.yml",
-    "app_url": "https://ancloraadvisorai-ten.vercel.app"
+    "app_url": "https://advisor-ai.anclora.com"
   },
   "glossary": ["AEAT", "ATIB", ...],
   "pending_validation": [...]

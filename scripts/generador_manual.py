@@ -21,7 +21,7 @@ from playwright.sync_api import Page, TimeoutError as PlaywrightTimeoutError, sy
 
 
 ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_APP_URL = "https://ancloraadvisorai-ten.vercel.app/"
+DEFAULT_APP_URL = "https://advisor-ai.anclora.com/"
 DEFAULT_TEMPLATE = ROOT / "docs" / "Free_Simple_ SAAS_Agreement_Template.docx"
 DEFAULT_PLAN = ROOT / "manual.screenshots.yml"
 DEFAULT_OUTPUT = ROOT / "manual-assets" / "MANUAL_USUARIO_CODEX.docx"

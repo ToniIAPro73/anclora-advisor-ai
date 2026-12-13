@@ -74,7 +74,7 @@ DEFAULT_REPORT = REPO_ROOT / "report.json"
 DEFAULT_ASSETS = REPO_ROOT / "manual-assets" / "screenshots"
 DEFAULT_AUTH_STATE = REPO_ROOT / ".auth" / "state.json"
 
-APP_URL = "https://ancloraadvisorai-ten.vercel.app"
+APP_URL = "https://advisor-ai.anclora.com"
 LOGIN_URL = f"{APP_URL}/login"
 POST_LOGIN_PATH = "/dashboard/chat"
 
@@ -135,7 +135,7 @@ MANUAL_SECTIONS: list[dict[str, Any]] = [
             {
                 "heading": "Acceso e inicio de sesión",
                 "content": (
-                    "1. Abra su navegador y acceda a https://ancloraadvisorai-ten.vercel.app\n"
+                    "1. Abra su navegador y acceda a https://advisor-ai.anclora.com\n"
                     "2. Introduzca su correo electrónico y contraseña.\n"
                     "3. Pulse «Iniciar sesión». Si las credenciales son correctas, será "
                     "redirigido al módulo Chat.\n\n"

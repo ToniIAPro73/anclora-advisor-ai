@@ -29,7 +29,7 @@ CLI reutilizable para generar un manual de usuario DOCX a partir del repositorio
 $env:MANUAL_TEST_USER="usuario@example.com"
 $env:MANUAL_TEST_PASS="***"
 python scripts/generador_manual.py `
-  --app-url https://ancloraadvisorai-ten.vercel.app/ `
+  --app-url https://advisor-ai.anclora.com/ `
   --template docs/Free_Simple_ SAAS_Agreement_Template.docx `
   --output-docx manual-assets/MANUAL_USUARIO_CODEX.docx
 ```
