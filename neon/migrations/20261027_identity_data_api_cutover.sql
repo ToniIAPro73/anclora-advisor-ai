@@ -1,3 +1,4 @@
+-- NOTE: production received only the users_id_fkey drop below, via 20261213_drop_legacy_users_auth_fk.sql; the policy rewrite block was not applied there.
 -- Remove the former auth-schema foreign key and update persisted RLS policies.
 -- Identity UUIDs are the canonical user IDs; Neon Data API validates external Identity JWTs.
 ALTER TABLE IF EXISTS public.users DROP CONSTRAINT IF EXISTS users_id_fkey;

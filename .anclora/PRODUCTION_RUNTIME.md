@@ -68,7 +68,7 @@ PRODUCTION_DOMAIN=advisor-ai.anclora.com
 PRODUCTION_DEPLOYMENT_PROVIDER=Vercel
 VERCEL_PROJECT_NAME=ancloraadvisor_ai
 VERCEL_PROJECT_ID=prj_8v1G8WT9StrMFAZ0fM7vxRLdln68
-REDUNDANT_VERCEL_PROJECT=anclora-advisor-ai (prj_qR8GkcRVzZGxnfF7n7nHrBATtNLS); retained until active dependencies are ruled out, then remove
+REDUNDANT_VERCEL_PROJECT=anclora-advisor-ai (prj_qR8GkcRVzZGxnfF7n7nHrBATtNLS): dependencies ruled out 2026-12-13 (test-only traffic, cron never executed and had no secret, Blob store empty, no required checks); deletion pending owner confirmation
 
 ```text
 Browser / Client
