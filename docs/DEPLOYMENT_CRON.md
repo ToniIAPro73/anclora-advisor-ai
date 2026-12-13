@@ -4,7 +4,7 @@
 - Procesar `app_jobs` de forma automatica en despliegue.
 
 ## Vercel
-- El repo incluye [vercel.json](c:\Users\Usuario\Workspace\01_Proyectos\anclora-advisor-ai\vercel.json) con cron cada 5 minutos sobre `/api/internal/jobs/process`.
+- El repo incluye [vercel.json](c:\Users\Usuario\Workspace\01_Proyectos\anclora-advisor-ai\vercel.json) con cron diario (07:00 UTC) sobre `/api/internal/jobs/process`.
 - Configurar en el entorno:
   - `CRON_SECRET`
   - opcionalmente `APP_JOBS_CRON_SECRET` si quieres un secreto explicito distinto fuera de Vercel
@@ -13,6 +13,7 @@
 - El endpoint acepta:
   - `Authorization: Bearer <secret>`
   - `x-app-jobs-secret: <secret>`
+- Vercel Cron llama con GET; el endpoint acepta GET y POST.
 - En Vercel Cron, `CRON_SECRET` se envia automaticamente como bearer token.
 
 ## Resultado esperado

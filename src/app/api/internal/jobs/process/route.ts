@@ -21,7 +21,7 @@ function isAuthorized(request: NextRequest): boolean {
   return authHeader === `Bearer ${secret}`;
 }
 
-export async function POST(request: NextRequest) {
+async function handle(request: NextRequest) {
   const requestId = getRequestId(request.headers.get("x-request-id"));
 
   if (!getCronSecret()) {
@@ -62,3 +62,7 @@ export async function POST(request: NextRequest) {
     return response;
   }
 }
+
+// Vercel Cron invokes scheduled paths with GET and a bearer CRON_SECRET; manual callers use POST.
+export const POST = handle;
+export const GET = handle;
