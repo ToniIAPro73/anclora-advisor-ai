@@ -121,7 +121,7 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
     .single();
 
   if (error || !data) {
-    const status = error?.code === "PGRST116" ? 404 : 500;
+    const status = !error || error.code === "PGRST116" ? 404 : 500;
     log(status === 404 ? "warn" : "error", "api_chat_conversation_patch_failed", requestId, { conversationId, error: error?.message ?? "unknown" });
     const response = NextResponse.json(
       { success: false, error: status === 404 ? t(locale, "api.chat.conversation_not_found") : t(locale, "api.chat.db_error") },
@@ -161,7 +161,7 @@ export async function DELETE(request: NextRequest, context: RouteContext) {
     .single();
 
   if (error || !data) {
-    const status = error?.code === "PGRST116" ? 404 : 500;
+    const status = !error || error.code === "PGRST116" ? 404 : 500;
     log(status === 404 ? "warn" : "error", "api_chat_conversation_delete_failed", requestId, {
       conversationId,
       error: error?.message ?? "unknown",
