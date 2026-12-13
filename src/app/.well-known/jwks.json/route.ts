@@ -10,7 +10,7 @@ export async function GET() {
 
   if (issuerUrl) {
     try {
-      const response = await fetch(`${issuerUrl.replace(/\/$/, "")}/.well-known/jwks.json`, {
+      const response = await fetch(`${issuerUrl.replace(/\/$/, "")}/jwks`, {
       headers: { Accept: "application/json" },
       signal: AbortSignal.timeout(5_000),
       cache: "no-store",

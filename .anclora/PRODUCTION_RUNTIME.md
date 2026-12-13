@@ -64,8 +64,11 @@ FRAMEWORK=Next.js
 
 FRONTEND_PROVIDER=Vercel
 BACKEND_PROVIDER=Vercel Serverless Functions
-PRODUCTION_DOMAIN=anclora-advisor-ai.vercel.app
+PRODUCTION_DOMAIN=advisor-ai.anclora.com
 PRODUCTION_DEPLOYMENT_PROVIDER=Vercel
+VERCEL_PROJECT_NAME=ancloraadvisor_ai
+VERCEL_PROJECT_ID=prj_8v1G8WT9StrMFAZ0fM7vxRLdln68
+REDUNDANT_VERCEL_PROJECT=anclora-advisor-ai (prj_qR8GkcRVzZGxnfF7n7nHrBATtNLS); retained until active dependencies are ruled out, then remove
 
 ```text
 Browser / Client
