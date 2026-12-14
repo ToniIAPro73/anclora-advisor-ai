@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 import Image from "next/image";
 import { LoginPreferences } from "@/components/auth/LoginPreferences";
+import { StatusFlag } from "@/components/auth/StatusFlag";
 import { normalizeNextPath } from "@/lib/auth/identity/next-path";
 import { resolveLocale } from "@/lib/i18n/messages";
 
@@ -41,14 +42,16 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
           </header>
           <div className="px-6 pb-6 pt-0">
             <div className="space-y-4 pt-3">
-              {errorMessage && <p role="alert" className="rounded-2xl border border-red-200 bg-red-50 px-3 py-3 text-xs text-red-700 dark:border-red-400/20 dark:bg-red-950/30 dark:text-red-300">{errorMessage}</p>}
-              <a href={loginUrl} className="identity-login-action flex h-12 w-full items-center justify-center rounded-2xl text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
+              <div className="ac-status-flag-anchor">
+              <a href={loginUrl} className="identity-login-action flex h-12 w-full items-center justify-center rounded-2xl px-10 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
                 <svg aria-hidden="true" className="mr-2 h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z" />
                   <path d="m9 12 2 2 4-4" />
                 </svg>
                 {locale === "es" ? "Continuar con Anclora Identity" : "Continue with Anclora Identity"}
               </a>
+              {errorMessage && <StatusFlag testId="identity-flag" title={locale === "es" ? "Aviso de Anclora Identity" : "Anclora Identity notice"} message={errorMessage} />}
+              </div>
               <p className="text-center text-xs text-gray-500 dark:text-gray-400">Anclora Identity</p>
             </div>
           </div>
