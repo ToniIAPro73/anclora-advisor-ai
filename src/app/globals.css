@@ -624,3 +624,5 @@ html[data-theme="light"] .identity-login-card { --status-flag-tone: #b45309; --s
 /* A card that shows a status flag never scales or moves (the hover lift would resize it while the flag is used). */
 @media (hover: none) { .identity-login-card:hover { transform: none !important; } }
 .identity-login-card:has(.ac-status-flag) { transform: none !important; }
+/* The trigger sits on the colored action button: a light disc with a dark amber glyph keeps contrast in both themes. */
+.identity-login-card .ac-status-flag__trigger { background: rgba(255, 255, 255, 0.92); color: #92400e; border-color: #92400e; }
