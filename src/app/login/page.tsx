@@ -52,7 +52,15 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
               </a>
               {errorMessage && <StatusFlag testId="identity-flag" title={locale === "es" ? "Aviso de Anclora Identity" : "Anclora Identity notice"} message={errorMessage} />}
               </div>
-              <p className="text-center text-xs text-gray-500 dark:text-gray-400">Anclora Identity</p>
+              <nav aria-label={locale === "es" ? "Ayuda de acceso" : "Access help"} className="space-y-1 text-center text-xs text-gray-600 dark:text-gray-300">
+                <p>
+                  {locale === "es" ? "¿Aún sin cuenta? " : "No account yet? "}
+                  <a className="font-semibold underline underline-offset-2" href={`https://anclora-identity.anclora.com/register/anclora-advisor-ai?ui_locales=${locale}`}>{locale === "es" ? "Créala con tu correo" : "Create one with your e-mail"}</a>
+                </p>
+                <p>
+                  <a className="font-semibold underline underline-offset-2" href={`https://anclora-identity.anclora.com/password/recover?client_id=anclora-advisor-ai&ui_locales=${locale}`}>{locale === "es" ? "¿Olvidaste tu contraseña?" : "Forgot your password?"}</a>
+                </p>
+              </nav>
             </div>
           </div>
         </section>
